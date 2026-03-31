@@ -1,0 +1,542 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Basic Page Needs
+================================================== -->
+    <title>{% block title %}{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <!-- CSS
+================================================== -->
+    <!-- docspot theme -->
+    <link href="{% static 'css/docspot-theme.css' %}" rel="stylesheet">
+    {% block css %}{% endblock %}
+
+    <!-- Bootstrap 5 CSS for responsive layout and components -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for standard medical and UI icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS Styling (Copied from patient_base.html with doctor adjustments) -->
+    <style>
+        :root {
+            --bg-light: var(--background-color, #F4FAFB);
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            overflow-x: hidden;
+        }
+
+        /* --- Navbar Styles --- */
+        .top-navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1030;
+        }
+        .text-warning i { color: #ffd700 !important; }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.4rem;
+        }
+        
+        /* --- Sidebar Styles (Handled by Theme) --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 70px 0 0;
+            /* Space for navbar */
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            width: var(--sidebar-width);
+            transition: all 0.3s;
+            background: #fff;
+        }
+
+        .sidebar .nav-link {
+            font-weight: 500;
+            padding: 12px 20px;
+            margin: 4px 15px;
+            border-radius: 8px;
+            color: #333;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.current,
+        .sidebar .nav-link.active {
+            color: var(--primary-color) !important;
+            background-color: rgba(13, 138, 188, 0.1) !important;
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 85px 30px 30px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Cards and UI Elements --- */
+        .custom-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+            background: #fff;
+            height: 100%;
+        }
+
+        .custom-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Footer */
+        .dashboard-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            color: #6c757d;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+      .dropdown-menu-custom {
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 8px 0;
+        min-width: 220px;
+      }
+
+      .dropdown-menu-custom .dropdown-item {
+        padding: 10px 20px;
+        font-weight: 500;
+        color: #4a5568;
+        transition: all 0.2s;
+      }
+
+      .dropdown-menu-custom .dropdown-item:hover {
+        background: #f0f7f9;
+        color: var(--primary-color);
+        padding-left: 24px;
+      }
+
+      /* Notification Pulse */
+      .notification-bell {
+        position: relative;
+        animation: none;
+      }
+
+      .notification-bell:hover i {
+        animation: ring 2s ease infinite;
+      }
+
+      @keyframes ring {
+        0% { transform: rotate(0); }
+        1% { transform: rotate(30deg); }
+        3% { transform: rotate(-28deg); }
+        5% { transform: rotate(34deg); }
+        7% { transform: rotate(-32deg); }
+        9% { transform: rotate(30deg); }
+        11% { transform: rotate(-28deg); }
+        13% { transform: rotate(26deg); }
+        15% { transform: rotate(-24deg); }
+        17% { transform: rotate(22deg); }
+        19% { transform: rotate(-20deg); }
+        21% { transform: rotate(18deg); }
+        23% { transform: rotate(-16deg); }
+        25% { transform: rotate(14deg); }
+        27% { transform: rotate(-12deg); }
+        29% { transform: rotate(10deg); }
+        31% { transform: rotate(-8deg); }
+        33% { transform: rotate(6deg); }
+        35% { transform: rotate(-4deg); }
+        37% { transform: rotate(2deg); }
+        39% { transform: rotate(-1deg); }
+        41% { transform: rotate(1deg); }
+        43% { transform: rotate(0); }
+        100% { transform: rotate(0); }
+      }
+    </style>
+</head>
+
+<body>
+
+    <!-- Wrapper -->
+    <div id="wrapper">
+
+        <!-- Header Container
+================================================== -->
+        {% block header %}
+        <header class="navbar navbar-expand-lg navbar-light top-navbar fixed-top w-100">
+            <div class="container-fluid px-4">
+                <!-- Website Logo / Hospital Name -->
+                <a class="navbar-brand d-flex align-items-center" href="{% url 'doctorDashboard' %}">
+                    <img src="/media/images/docSpotText.png" alt="" class="align center height-50" width="100">
+                </a>
+
+                <!-- Mobile Toggle -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"
+                    aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Navigation items align-right -->
+                <div class="collapse navbar-collapse justify-content-end" id="topNavbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link {% block nav_home %}{% endblock %}" aria-current="page"
+                                href="{% url 'home' %}">Home</a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center gap-3">
+                        <!-- Notifications -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'doctorMessages' %}"><i class="fa-regular fa-envelope"></i></a>
+                        </li>
+                        <li class="nav-item dropdown notification-dropdown position-relative notification-bell">
+                            <a class="nav-link fs-5 text-secondary p-0" href="#" id="notificationDropdownToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px">
+                                    <i class="fa-solid fa-bell text-primary"></i>
+                                </div>
+                                <!-- Red dot indicator -->
+                                <span id="notificationDot" class="position-absolute {% if nav_general_count == 0 %}d-none{% endif %} top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" style="width: 12px; height: 12px; margin-top: 5px">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>
+                            </a>
+                            <!-- Notifications Dropdown Menu -->
+                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-custom mt-2 p-0 shadow-lg border-0" aria-labelledby="notificationDropdownToggle" style="width: 320px; overflow: hidden">
+                                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                    <h6 class="mb-0 fw-bold" style="font-size: 0.95rem">Notifications</h6>
+                                    <span id="notificationCount" class="badge bg-primary rounded-pill">{{ nav_general_count }}</span>
+                                </div>
+                                <div id="notificationList" class="overflow-auto border-bottom" style="max-height: 300px">
+                                    {% if nav_unread_general %}
+                                        {% for notif in nav_unread_general %}
+                                        <div class="dropdown-item px-3 py-2 border-bottom text-wrap position-relative notification-item-hover" style="font-size: 0.85rem; cursor: pointer;" data-id="{{ notif.id }}" onclick="window.location.href='{% url 'doctorMessages' %}'">
+                                            <div class="d-flex w-100 justify-content-between align-items-start mb-1">
+                                                <strong class="text-primary me-2"><i class="fa-solid fa-bell fa-fw me-1"></i> Alert</strong>
+                                                <small class="text-muted" style="font-size: 0.70rem; white-space: nowrap;">{{ notif.time|timesince }} ago</small>
+                                            </div>
+                                            <p class="mb-0 text-dark pe-3">{{ notif.message }}</p>
+                                        </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="p-4 text-center text-muted small"><i class="fa-regular fa-bell-slash mb-2 fs-4"></i><br>No new notifications</div>
+                                    {% endif %}
+                                </div>
+                                <div class="px-3 py-2 text-center bg-light">
+                                    <a href="{% url 'doctorDashboard' %}" class="small text-decoration-none fw-semibold">View Dashboard</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <!-- Doctor Profile Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="profileDropdown"
+                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="{{request.session.profilePic|default:'https://ui-avatars.com/api/?name=Doctor&background=0D8ABC&color=fff'}}"
+                                    alt="Profile" class="rounded-circle me-2" width="35" height="35">
+                                <span class="fw-medium">{{ request.session.displayName|default:"Doctor" }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm"
+                                aria-labelledby="profileDropdown">
+                                <li><a class="dropdown-item" href="{% url 'doctorDashboard' %}"><i
+                                            class="fa-solid fa-chart-line me-2"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{% url 'doctorProfile' %}"><i
+                                            class="fa-regular fa-user me-2"></i> Profile</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i
+                                            class="fa-solid fa-arrow-right-from-bracket me-2"></i> Logout</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        {% endblock %}
+
+
+        {% block layout %}
+        <div class="dashboard-container">
+
+            <!-- Dashboard Sidebar
+            ================================================== -->
+            {% block sidebar %}
+            <nav id="sidebarMenu" class="sidebar collapse d-md-block">
+                <div class="position-sticky">
+                    <ul class="nav flex-column mt-3">
+                        <li class="nav-item mb-2 px-4 text-uppercase fs-7 fw-bold text-secondary">Start</li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_dashboard %}{% endblock %}"
+                                href="{% url 'doctorDashboard' %}">
+                                <i class="fa-solid fa-grip"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_messages %}{% endblock %}"
+                                href="{% url 'doctorMessages' %}">
+                                <i class="fa-regular fa-comments"></i> Messages 
+                                {% if nav_messages_count > 0 %}
+                                    <span class="badge bg-primary ms-2 rounded-pill">{{ nav_messages_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_appointments %}{% endblock %}"
+                                href="{% url 'doctorAppointments' %}">
+                                <i class="fa-solid fa-calendar-check"></i> My Appointments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_addblog %}{% endblock %}"
+                                href="{% url 'doctorPostAdd' %}">
+                                <i class="fa-solid fa-pen-to-square"></i> Add Blog
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_manage_blogs %}{% endblock %}" href="{% url 'doctorManageBlogs' %}">
+                                <i class="fa-solid fa-list"></i> Manage Blogs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_reviews %}{% endblock %}"
+                                href="{% url 'doctorReviews' %}">
+                                <i class="fa-solid fa-star-half-stroke"></i> Reviews
+                            </a>
+                        </li>
+
+                        <li class="nav-item mt-3 mb-2 px-4 text-uppercase fs-7 fw-bold text-secondary">Account</li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {% block sidebar_nav_settings %}{% endblock %}"
+                                href="{% url 'doctorUpdateProfile' %}">
+                                <i class="fa-solid fa-gear"></i> Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-danger" href="{% url 'logout' %}">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            {% endblock %}
+            <!-- Dashboard Sidebar / End -->
+
+            <!-- Dashboard Content
+            ================================================== -->
+            <main class="main-content">
+                {% block content %}
+                {% endblock %}
+
+                <!-- Footer
+    ================================================== -->
+                {% block footer %}
+                <footer class="dashboard-footer d-flex justify-content-between align-items-center flex-wrap pt-3 mt-5">
+                    <p class="mb-0 small">&copy; 2026 <strong>DocSpot</strong>. All Rights Reserved.</p>
+                    <ul class="list-inline mb-0 small">
+                        <li class="list-inline-item"><a href="#" class="text-decoration-none text-muted"><i
+                                    class="fa-brands fa-facebook"></i></a></li>
+                        <li class="list-inline-item mx-2"><a href="#" class="text-decoration-none text-muted"><i
+                                    class="fa-brands fa-twitter"></i></a></li>
+                        <li class="list-inline-item"><a href="#" class="text-decoration-none text-muted"><i
+                                    class="fa-brands fa-linkedin"></i></a></li>
+                    </ul>
+                </footer>
+                {% endblock %}
+            </main>
+            <!-- Dashboard Content / End -->
+
+        </div>
+        {% endblock %}
+
+    </div>
+    <!-- Wrapper / End -->
+
+    <!-- Scripts
+================================================== -->
+    <!-- Bootstrap 5 JS Bundle with Popper for dropdowns and interactive components -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Retaining original scripts for specific plugin support but adapting them is recommended down the line -->
+    <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+    <script src="{% static 'js/jquery-migrate-3.1.0.min.html' %}"></script>
+    <script src="{% static 'js/mmenu.min.js' %}"></script>
+    <script src="{% static 'js/tippy.all.min.js' %}"></script>
+    <script src="{% static 'js/simplebar.min.js' %}"></script>
+    <!-- Commenting out some of the specific Hireo scripts if they clash with Bootstrap 5
+    <script src="{% static 'js/bootstrap-slider.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap-select.min.js' %}"></script>
+    <script src="{% static 'js/snackbar.js' %}"></script>
+    <script src="{% static 'js/clipboard.min.js' %}"></script>
+    <script src="{% static 'js/counterup.min.js' %}"></script>
+    <script src="{% static 'js/magnific-popup.min.js' %}"></script>
+    <script src="{% static 'js/slick.min.js' %}"></script>
+    <script src="{% static 'js/custom.js' %}"></script>
+    -->
+
+    <!-- Custom JS -->
+    {% block js %}{% endblock %}
+
+    <!-- AJAX Notifications Logic from patient_base.html -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const notifDot = document.getElementById("notificationDot");
+        const countBadge = document.getElementById("notificationCount");
+        const notifList = document.getElementById("notificationList");
+        const dropToggle = document.getElementById(
+          "notificationDropdownToggle",
+        );
+
+        function fetchNotifications() {
+          fetch("{% url 'get_unread_notifications' %}")
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.status === "success") {
+                updateNotificationUI(data.notifications, data.count);
+              }
+            })
+            .catch((error) =>
+              console.error("Error fetching notifications:", error),
+            );
+        }
+
+        function updateNotificationUI(notifications, count) {
+          // Update Dot & Badge
+          if (count > 0) {
+            if (notifDot) notifDot.classList.remove("d-none");
+            if (countBadge) countBadge.innerText = count;
+          } else {
+            if (notifDot) notifDot.classList.add("d-none");
+            if (countBadge) countBadge.innerText = "0";
+          }
+
+          if (notifList) {
+            // Build HTML list
+            if (notifications.length === 0) {
+              notifList.innerHTML = `<div class="p-4 text-center text-muted small"><i class="fa-regular fa-bell-slash mb-2 fs-4"></i><br>No new notifications</div>`;
+            } else {
+              let htmlStr = "";
+              notifications.forEach((notif) => {
+                htmlStr += `
+                  <div class="dropdown-item px-3 py-2 border-bottom text-wrap position-relative notification-item-hover" style="font-size: 0.85rem;" data-id="${notif.id}">
+                    <div class="d-flex w-100 justify-content-between align-items-start mb-1">
+                      <strong class="text-primary me-2"><i class="fa-solid fa-bell fa-fw me-1"></i> Alert</strong>
+                      <small class="text-muted" style="font-size: 0.70rem; white-space: nowrap;">${notif.time}</small>
+                    </div>
+                    <p class="mb-0 text-dark pe-3">${notif.message}</p>
+                  </div>
+                `;
+              });
+              notifList.innerHTML = htmlStr;
+
+              // Attach mark as read clicks
+              document
+                .querySelectorAll(".notification-item-hover")
+                .forEach((item) => {
+                  item.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const notifId = this.getAttribute("data-id");
+                    // Mark as read then redirect to messages
+                    markAsRead(notifId, this);
+                    window.location.href = "{% url 'doctorMessages' %}";
+                  });
+                });
+            }
+          }
+        }
+
+        function markAsRead(notifId, element) {
+          const csrfCookie = document.cookie
+            .split("; ")
+            .find((row) => row.startsWith("csrftoken="));
+          const csrfToken = csrfCookie ? csrfCookie.split("=")[1] : "";
+
+          const formData = new FormData();
+          formData.append("notification_id", notifId);
+
+          fetch("{% url 'mark_notifications_read' %}", {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": csrfToken,
+            },
+            body: formData,
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.status === "success") {
+                // Remove the clicked element with a fade out effect
+                element.style.transition = "opacity 0.3s";
+                element.style.opacity = "0";
+                setTimeout(() => {
+                  fetchNotifications(); // Refresh entire list safely
+                }, 300);
+              }
+            });
+        }
+
+        // Fetch on load
+        fetchNotifications();
+
+        // Fetch every 30 seconds
+        setInterval(fetchNotifications, 30000);
+
+        // Optional: click bell to trigger manual fetch
+        if (dropToggle) {
+            dropToggle.addEventListener("show.bs.dropdown", function () {
+            fetchNotifications();
+            });
+        }
+      });
+    </script>
+
+    <style>
+      .notification-item-hover {
+        white-space: normal;
+        cursor: pointer;
+      }
+      .notification-item-hover:hover {
+        background-color: #f8f9fa;
+      }
+      .notification-dropdown .dropdown-toggle::after {
+        display: none;
+      }
+    </style>
+</body>
+
+</html>

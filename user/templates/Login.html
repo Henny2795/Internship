@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block title %}Login | CareSpot{% endblock %}
+
+{% block layout %}
+{% block content %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #2a41e8 0%, #1a2eb1 100%);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --text-dark: #1a1a1a;
+        --text-muted: #666;
+    }
+
+    body {
+        background: #f0f4f8 !important;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .login-wrapper {
+        width: 100%;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background: #f0f4f8;
+    }
+
+    .login-card {
+        background: var(--glass-bg);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        display: flex;
+        max-width: 1000px;
+        width: 100%;
+        min-height: 600px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .login-left {
+        flex: 1.2;
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .login-right {
+        flex: 1;
+        background: var(--primary-gradient);
+        background-image: linear-gradient(rgba(73, 79, 129, 0.8), rgba(73, 79, 129, 0.8)), url('/media/images/login-bg.jpg');
+        background-size: cover;
+        background-position: center;
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: #fff;
+        position: relative;
+    }
+
+    .login-right-content {
+        z-index: 2;
+    }
+
+    .login-right h3 {
+        font-weight: 800;
+        font-size: 36px;
+        margin-bottom: 20px;
+        letter-spacing: -1px;
+        color: white;
+    }
+
+    .login-right p {
+        font-size: 17px;
+        line-height: 1.6;
+        opacity: 0.9;
+    }
+
+    .welcome-text h3 {
+        font-weight: 800;
+        color: var(--text-dark);
+        font-size: 32px;
+        margin-bottom: 10px;
+        letter-spacing: -0.5px;
+    }
+
+    .welcome-text span {
+        color: var(--text-muted);
+        font-size: 15px;
+        display: block;
+        margin-bottom: 35px;
+    }
+
+    .welcome-text a {
+        color: #2a41e8;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .welcome-text a:hover {
+        color: #1a2eb1;
+        text-decoration: underline;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+    }
+
+    .input-with-icon-left {
+        position: relative;
+    }
+
+    .input-with-icon-left i {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 18px;
+        transition: color 0.3s;
+    }
+
+    .input-text {
+        width: 100%;
+        padding: 14px 18px 14px 50px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 15px;
+        transition: all 0.3s;
+        color: var(--text-dark);
+        outline: none;
+    }
+
+    .input-text:focus {
+        border-color: #2a41e8;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(42, 65, 232, 0.1);
+    }
+
+    .input-text:focus + i {
+        color: #2a41e8;
+    }
+
+    .forgot-password {
+        text-align: right;
+        display: block;
+        margin-bottom: 30px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .forgot-password:hover {
+        color: #2a41e8;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--primary-gradient);
+        color: #fff;
+        border: none;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 10px 15px -3px rgba(42, 65, 232, 0.3);
+    }
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(42, 65, 232, 0.4);
+    }
+
+    .social-separator {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 30px 0;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .social-separator::before,
+    .social-separator::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .social-separator span {
+        padding: 0 15px;
+    }
+
+    .social-buttons {
+        display: flex;
+        gap: 15px;
+    }
+
+    .social-btn {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #475569;
+    }
+
+    .social-btn:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .social-btn i {
+        font-size: 18px;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #ef4444;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (max-width: 992px) {
+        .login-card {
+            max-width: 500px;
+        }
+        .login-right {
+            display: none;
+        }
+        .login-left {
+            padding: 40px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .login-left {
+            padding: 30px 20px;
+        }
+        .welcome-text h3 {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="login-wrapper">
+    {% if msg %}
+    <div class="notification">
+        <i class="fa-solid fa-circle-exclamation text-danger"></i>
+        <div>
+            <p class="mb-0 fw-semibold">{{msg}}</p>
+        </div>
+        <button type="button" class="btn-close ms-auto" onclick="this.parentElement.remove()"></button>
+    </div>
+    {% endif %}
+
+    <div class="login-card">
+        <div class="login-left">
+            <div class="welcome-text">
+                <h3>Welcome Back!</h3>
+                <span>Don't have an account? <a href="{% url 'doctorRegister' %}">Sign Up</a></span>
+            </div>
+
+            <form method="post" id="login-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="emailaddress">Email Address</label>
+                    <div class="input-with-icon-left">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" class="input-text" name="emailaddress" id="emailaddress"
+                            placeholder="name@example.com" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-with-icon-left">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" class="input-text" name="password" id="password"
+                            placeholder="••••••••" required />
+                    </div>
+                </div>
+
+                <a href="#" class="forgot-password">Forgot Password?</a>
+
+                <input type="submit" class="login-btn" name="btnLogin" value="Log In">
+            </form>
+
+            
+        </div>
+
+        <div class="login-right">
+            <div class="login-right-content">
+                <img src="/media/images/docSpotText.png" alt="CareSpot" style="height: 60px; filter: brightness(0) invert(1); margin-bottom: 30px;">
+                <h3><span style="color: #eaeaefff;">Join the Community</span></h3>
+                <p style="color: white;">Manage your medical practice with ease. CareSpot provides all the tools you need to connect with patients and grow your clinical success.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple notification close logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const notification = document.querySelector('.notification');
+        if (notification) {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => notification.remove(), 500);
+            }, 5000);
+        }
+    });
+</script>
+{% endblock %}
+{% endblock layout %}

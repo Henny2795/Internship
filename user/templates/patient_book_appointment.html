@@ -1,0 +1,329 @@
+{% extends 'patient_base.html' %}
+
+{% block title %}Book Appointment | CareSpot{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #0d6efd;
+        --secondary-color: #198754;
+        --bg-light: #f4f7f6;
+        --sidebar-width: 260px;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-light);
+        overflow-x: hidden;
+    }
+
+    /* --- Standalone Layout Styles (Synced with Dashboard) --- */
+    .main-content {
+        padding: 85px 30px 30px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* --- Booking Page Specific Styles --- */
+    .premium-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .doctor-info-hero {
+        background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .doctor-avatar-lg {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+        padding: 0.75rem 1.25rem;
+        border: 1px solid #e9ecef;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.05);
+    }
+
+    .time-slot-pill {
+        border: 1px solid #e9ecef;
+        border-radius: 30px;
+        padding: 10px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+        color: #495057;
+        display: block;
+        width: 100%;
+        border: 1px solid #dee2e6;
+    }
+
+    .time-slot-pill:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background: #f8fbff;
+    }
+
+    .time-slot-radio:checked+.time-slot-pill {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+    }
+
+    .time-slot-radio {
+        display: none;
+    }
+
+    .summary-card {
+        background: #f8fbff;
+        border-radius: 12px;
+        border: 1px dashed #0d6efd;
+    }
+
+    .availability-alert {
+        border-radius: 10px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding-top: 80px;
+        }
+    }
+</style>
+
+    <!-- MAIN CONTENT -->
+        <div class="container-fluid">
+
+            <!-- Page Header -->
+            <div class="mb-4">
+                <h2 class="fw-bold mb-1" style="color:#0F6DB6;">Book Appointment</h2>
+                <p class="text-muted">Schedule an appointment with your preferred doctor.</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column: Form -->
+                <div class="col-lg-8">
+
+                    <!-- Booking Form -->
+                    <div class="premium-card p-4 p-md-5 mb-5">
+                        <form method="POST" class="needs-validation" novalidate id="bookingForm">
+                            {% csrf_token %}
+
+                            {% if msg %}
+                            <div class="alert alert-danger">{{ msg }}</div>
+                            {% endif %}
+
+                            <h5 class="fw-bold mb-4 border-bottom pb-2">Select Doctor</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-12">
+                                    <label class="form-label">Choose Doctor *</label>
+                                    <select class="form-select" name="doctor" id="doctorSelect" required>
+                                        <option value="" disabled selected>-- Select a Doctor --</option>
+                                        {% for doc in doctor %}
+                                            <option value="{{ doc.doctorID }}">{{ doc.displayName }} — {{ doc.subcategoryID.subcategoryName }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">Please select a doctor.</div>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-4 border-bottom pb-2">Schedule</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Appointment Date *</label>
+                                    <input type="date" class="form-control" name="app_date" id="app_date" required>
+                                    <div class="invalid-feedback">Please select a date.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Select Time Slot *</label>
+                                    <select class="form-select" name="time_slot" id="time_slot" required>
+                                        <option value="" disabled selected>-- Select a Date First --</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select a time slot.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-3">
+                                <input type="submit" name="btnBook"
+                                    class="btn btn-primary px-5 py-3 rounded-pill fw-bold shadow-sm">
+                                <a href="{% url 'patientDoctorsList' %}"
+                                    class="btn btn-outline-secondary px-4 py-3 rounded-pill fw-bold border-0 bg-light">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Column: Summary -->
+                <div class="col-lg-4">
+                    <div class="position-sticky" style="top: 85px;">
+                        <div class="premium-card p-4">
+                            <h5 class="fw-bold mb-4">Appointment Summary</h5>
+                            <div class="summary-card p-3 mb-4">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-muted">Doctor:</span>
+                                    <span class="fw-bold" id="summDoctor">Not Selected</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3 border-top pt-3">
+                                    <span class="text-muted">Date:</span>
+                                    <span class="fw-bold" id="summDate">-- / -- / ----</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-muted">Time:</span>
+                                    <span class="fw-bold" id="summTime">-- : -- --</span>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-primary border-0 small">
+                                <i class="fa-solid fa-circle-info me-2"></i> Payment will be handled at the clinic during your visit.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <!-- UI Logic Scripts -->
+    <script>
+        // Validation logic
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
+        // Sync Summary
+        const dateInput = document.getElementById('app_date');
+        const summDate = document.getElementById('summDate');
+        const summTime = document.getElementById('summTime');
+        const summDoctor = document.getElementById('summDoctor');
+        const doctorSelect = document.getElementById('doctorSelect');
+        const timeSlot = document.getElementById('time_slot');
+
+        // Set min date to today so past dates can't be selected
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+
+        // All available time slots with their 24h values for comparison
+        const allTimeSlots = [
+            { value: "09:00", label: "09:00 AM", hour24: 9, min: 0 },
+            { value: "09:30", label: "09:30 AM", hour24: 9, min: 30 },
+            { value: "10:00", label: "10:00 AM", hour24: 10, min: 0 },
+            { value: "10:30", label: "10:30 AM", hour24: 10, min: 30 },
+            { value: "11:00", label: "11:00 AM", hour24: 11, min: 0 },
+            { value: "11:30", label: "11:30 AM", hour24: 11, min: 30 },
+            { value: "12:00", label: "12:00 PM", hour24: 12, min: 0 },
+            { value: "12:30", label: "12:30 PM", hour24: 12, min: 30 },
+            { value: "01:00", label: "01:00 PM", hour24: 13, min: 0 },
+            { value: "01:30", label: "01:30 PM", hour24: 13, min: 30 },
+            { value: "02:00", label: "02:00 PM", hour24: 14, min: 0 },
+            { value: "02:30", label: "02:30 PM", hour24: 14, min: 30 },
+            { value: "03:00", label: "03:00 PM", hour24: 15, min: 0 },
+            { value: "03:30", label: "03:30 PM", hour24: 15, min: 30 },
+            { value: "04:00", label: "04:00 PM", hour24: 16, min: 0 },
+            { value: "04:30", label: "04:30 PM", hour24: 16, min: 30 },
+            { value: "05:00", label: "05:00 PM", hour24: 17, min: 0 },
+            { value: "05:30", label: "05:30 PM", hour24: 17, min: 30 },
+            { value: "06:00", label: "06:00 PM", hour24: 18, min: 0 },
+            { value: "06:30", label: "06:30 PM", hour24: 18, min: 30 },
+            { value: "07:00", label: "07:00 PM", hour24: 19, min: 0 },
+            { value: "07:30", label: "07:30 PM", hour24: 19, min: 30 },
+            { value: "08:00", label: "08:00 PM", hour24: 20, min: 0 },
+            { value: "08:30", label: "08:30 PM", hour24: 20, min: 30 },
+            { value: "09:00 PM", label: "09:00 PM", hour24: 21, min: 0 },
+        ];
+
+        function filterTimeSlots() {
+            const selectedDate = dateInput.value;
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+
+            // Clear existing options
+            timeSlot.innerHTML = '<option value="" disabled selected>-- Select Time --</option>';
+
+            allTimeSlots.forEach(slot => {
+                // If today's date is selected, only show future time slots
+                if (selectedDate === today) {
+                    // Skip time slots that have already passed
+                    if (slot.hour24 < currentHour || (slot.hour24 === currentHour && slot.min <= currentMin)) {
+                        return; // Skip this slot
+                    }
+                }
+                const option = document.createElement('option');
+                option.value = slot.value;
+                option.textContent = slot.label;
+                timeSlot.appendChild(option);
+            });
+
+            // If no slots available, show a message
+            if (timeSlot.options.length === 1) {
+                const noOption = document.createElement('option');
+                noOption.value = "";
+                noOption.textContent = "No time slots available for today";
+                noOption.disabled = true;
+                timeSlot.appendChild(noOption);
+            }
+        }
+
+        // Update time slots when date changes
+        dateInput.addEventListener('change', (e) => {
+            summDate.textContent = e.target.value || '-- / -- / ----';
+            filterTimeSlots();
+            // Reset time selection
+            summTime.textContent = '-- : -- --';
+        });
+
+        timeSlot.addEventListener('change', (e) => {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            summTime.textContent = selectedOption ? selectedOption.text : '-- : -- --';
+        });
+
+        doctorSelect.addEventListener('change', (e) => {
+            summDoctor.textContent = e.target.options[e.target.selectedIndex].text || 'Not Selected';
+        });
+
+        // If date is already set (e.g. page reload), filter slots on load
+        if (dateInput.value) {
+            filterTimeSlots();
+        }
+    </script>
+{% endblock %}
