@@ -406,6 +406,21 @@ def viewDoctorProfile(request, id):
         "doctor_attachments": doctor_attachments
     }
 
+    # Determine base template based on whether viewer is a logged-in patient or doctor
+    is_patient = False
+    base_template = 'base.html'  # Default for doctors or non-logged individuals
+    
+    if request.session.get('user_id'):
+        if request.session.get('isDoctor') == False:
+            # Explicitly checking for False ensures it's a patient session
+            is_patient = True
+            base_template = 'patient_base.html'
+
+    data.update({
+        'base_template': base_template,
+        'is_patient': is_patient
+    })
+
     return render(request, 'patient_view_profile.html', data)
 
 def doctorUpdateProfile(request):

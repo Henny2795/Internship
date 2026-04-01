@@ -239,27 +239,7 @@
 
                             <hr class="text-muted opacity-25">
 
-                            <!-- Consultation Mode Filter -->
-                            <div class="mb-4">
-                                <h6>Consultation Mode</h6>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input filter-checkbox" type="radio" name="mode" value="" id="mode_all" {% if not selected_mode %}checked{% endif %}>
-                                    <label class="form-check-label text-muted" for="mode_all">All Modes</label>
-                                </div>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input filter-checkbox" type="radio" name="mode" value="1" id="mode_online" {% if selected_mode == '1' %}checked{% endif %}>
-                                    <label class="form-check-label text-muted" for="mode_online"><i class="fa-solid fa-video text-success me-1"></i> Online</label>
-                                </div>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input filter-checkbox" type="radio" name="mode" value="2" id="mode_offline" {% if selected_mode == '2' %}checked{% endif %}>
-                                    <label class="form-check-label text-muted" for="mode_offline"><i class="fa-solid fa-hospital text-primary me-1"></i> Offline</label>
-                                </div>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input filter-checkbox" type="radio" name="mode" value="3" id="mode_both" {% if selected_mode == '3' %}checked{% endif %}>
-                                    <label class="form-check-label text-muted" for="mode_both"><i class="fa-solid fa-arrows-left-right text-info me-1"></i> Both</label>
-                                </div>
-                            </div>
-
+             
                             <!-- Filter Actions -->
                             <div class="d-grid gap-2 mt-4">
                                 <button type="submit" class="btn btn-primary rounded-pill fw-medium">Apply Filters</button>
